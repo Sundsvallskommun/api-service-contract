@@ -582,4 +582,34 @@ class ContractIT extends AbstractAppTest {
 			.withExpectedResponse(RESPONSE_FILE)
 			.sendRequestAndVerifyResponse();
 	}
+
+	/**
+	 * Test verifies the following:
+	 * - A contract of type LAND_LEASE_PUBLIC is created with an extension
+	 * - The extension is returned when the contract is read
+	 */
+	@Test
+	void test28_createContractForLandLeasePublic() {
+		final var location = setupCall()
+			.withServicePath(fromPath(PATH)
+				.build(MUNICIPALITY_ID)
+				.toString())
+			.withHttpMethod(POST)
+			.withRequest(REQUEST_FILE)
+			.withExpectedResponseStatus(CREATED)
+			.withExpectedResponseHeader(CONTENT_TYPE, List.of(ALL_VALUE))
+			.sendRequest()
+			.getResponseHeaders().getLocation();
+
+		assertThat(location).isNotNull();
+		assertThat(location.getPath()).isNotNull();
+
+		setupCall()
+			.withServicePath(location.getPath())
+			.withHttpMethod(GET)
+			.withExpectedResponseStatus(OK)
+			.withExpectedResponseHeader(CONTENT_TYPE, List.of(APPLICATION_JSON_VALUE))
+			.withExpectedResponse(RESPONSE_FILE)
+			.sendRequestAndVerifyResponse();
+	}
 }
