@@ -38,7 +38,7 @@ import static org.apache.commons.collections4.CollectionUtils.isNotEmpty;
 import static org.apache.commons.lang3.ObjectUtils.anyNotNull;
 import static se.sundsvall.contract.integration.db.model.TermGroupEntity.TYPE_ADDITIONAL;
 import static se.sundsvall.contract.integration.db.model.TermGroupEntity.TYPE_INDEX;
-import static se.sundsvall.contract.model.enums.ContractType.LEASE_AGREEMENT;
+import static se.sundsvall.contract.model.enums.ContractType.PURCHASE_AGREEMENT;
 import static se.sundsvall.contract.model.enums.TimeUnit.DAYS;
 import static se.sundsvall.contract.service.mapper.StakeholderParameterMapper.toParameterList;
 
@@ -86,13 +86,9 @@ public final class DtoMapper {
 			.build();
 	}
 
-	static boolean isLeaseAgreement(ContractEntity contractEntity) {
-		return Objects.equals(LEASE_AGREEMENT, contractEntity.getType());
-	}
-
 	static Extension toExtensionDto(final ContractEntity contractEntity) {
 		return ofNullable(contractEntity)
-			.filter(DtoMapper::isLeaseAgreement)
+			.filter(entity -> !Objects.equals(PURCHASE_AGREEMENT, entity.getType()))
 			.map(entity -> Extension.builder()
 				.withAutoExtend(entity.getAutoExtend())
 				.withLeaseExtension(entity.getLeaseExtension())

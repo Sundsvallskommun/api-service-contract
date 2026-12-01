@@ -337,6 +337,11 @@
 			"indexTerms": [],
 			"propertyDesignations": [],
 			"stakeholders": [],
+			"extension": {
+				"autoExtend": true,
+				"leaseExtension": 1,
+				"unit": "MONTHS"
+			},
 			"fees": {
 				"currency": "SEK",
 				"yearly": 6000.00,

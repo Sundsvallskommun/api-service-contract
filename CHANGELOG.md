@@ -61,6 +61,12 @@ New constraints on `POST`, `PUT` and `PATCH /{municipalityId}/contracts`, applyi
 - **`endDate` may now be set or changed to a date in the past.** The rule introduced in 9.0 that rejected a new or
   changed `endDate` before today's date is removed, so that a contract termination (e.g. from a MEX
   uppsägningsärende) can be backdated on `POST`, `PUT` and `PATCH /{municipalityId}/contracts`.
+- **`extension` is now returned for every contract type except `PURCHASE_AGREEMENT`.** `GET` previously only
+  returned `extension` for `LEASE_AGREEMENT`, although it could be set for every type but purchase agreements. As a
+  consequence a client doing `GET` followed by `PUT` on e.g. an `OBJECT_LEASE` silently cleared the contract's
+  extension. `LAND_LEASE_PUBLIC`, `SHORT_TERM_LEASE_AGREEMENT`, `OBJECT_LEASE`, `LEASEHOLD` and
+  `MAINTENANCE_AGREEMENT` now return `extension` as well. Contracts of these types that have no extension set return
+  `unit` with its default value `DAYS`, the same way `LEASE_AGREEMENT` always has.
 
 ## 10.0 — 2026-06-08
 

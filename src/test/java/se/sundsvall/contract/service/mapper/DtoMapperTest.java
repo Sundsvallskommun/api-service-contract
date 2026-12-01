@@ -24,38 +24,21 @@ import se.sundsvall.contract.service.businessrule.model.Action;
 
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.params.provider.EnumSource.Mode.EXCLUDE;
-import static org.junit.jupiter.params.provider.EnumSource.Mode.INCLUDE;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static se.sundsvall.contract.TestFactory.createAddressEmbeddable;
 import static se.sundsvall.contract.TestFactory.createAttachmentEntity;
 import static se.sundsvall.contract.TestFactory.createContractEntity;
 import static se.sundsvall.contract.TestFactory.createContractEntityBuilder;
+import static se.sundsvall.contract.model.enums.ContractType.LAND_LEASE_PUBLIC;
+import static se.sundsvall.contract.model.enums.ContractType.LEASEHOLD;
+import static se.sundsvall.contract.model.enums.ContractType.MAINTENANCE_AGREEMENT;
+import static se.sundsvall.contract.model.enums.ContractType.OBJECT_LEASE;
 import static se.sundsvall.contract.model.enums.ContractType.PURCHASE_AGREEMENT;
+import static se.sundsvall.contract.model.enums.ContractType.SHORT_TERM_LEASE_AGREEMENT;
 import static se.sundsvall.contract.model.enums.LeaseholdType.APARTMENT;
 
 class DtoMapperTest {
-
-	@ParameterizedTest
-	@EnumSource(value = ContractType.class, names = {
-		"LEASE_AGREEMENT"
-	}, mode = INCLUDE)
-	void isLeaseAgreement(ContractType contractType) {
-		final var contractEntity = ContractEntity.builder().withType(contractType).build();
-
-		assertThat(DtoMapper.isLeaseAgreement(contractEntity)).isTrue();
-	}
-
-	@ParameterizedTest
-	@EnumSource(value = ContractType.class, names = {
-		"LEASE_AGREEMENT"
-	}, mode = EXCLUDE)
-	void isNotLeaseAgreement(ContractType contractType) {
-		final var contractEntity = ContractEntity.builder().withType(contractType).build();
-
-		assertThat(DtoMapper.isLeaseAgreement(contractEntity)).isFalse();
-	}
 
 	@Test
 	void testToContractDtoForLeaseAgreement() {
@@ -257,8 +240,32 @@ class DtoMapperTest {
 	private static Stream<Arguments> toExtensionDtoArgumentProvider() {
 		return Stream.of(
 			Arguments.of("Lease agreement contract", createContractEntity(), true),
+			Arguments.of("Land lease public contract", createContractEntityBuilder().withType(LAND_LEASE_PUBLIC).build(), true),
+			Arguments.of("Short term lease agreement contract", createContractEntityBuilder().withType(SHORT_TERM_LEASE_AGREEMENT).build(), true),
+			Arguments.of("Object lease contract", createContractEntityBuilder().withType(OBJECT_LEASE).build(), true),
+			Arguments.of("Leasehold contract", createContractEntityBuilder().withType(LEASEHOLD).build(), true),
+			Arguments.of("Maintenance agreement contract", createContractEntityBuilder().withType(MAINTENANCE_AGREEMENT).build(), true),
 			Arguments.of("Purchase agreement contract", createContractEntityBuilder().withType(PURCHASE_AGREEMENT).build(), false));
+	}
 
+	@Test
+	void testToExtensionDto_noExtensionSet() {
+		// Arrange
+		final var contractEntity = createContractEntityBuilder()
+			.withType(OBJECT_LEASE)
+			.withAutoExtend(null)
+			.withLeaseExtension(null)
+			.withLeaseExtensionUnit(null)
+			.build();
+
+		// Act
+		final var extension = DtoMapper.toExtensionDto(contractEntity);
+
+		// Assert
+		assertThat(extension).isNotNull();
+		assertThat(extension.getAutoExtend()).isNull();
+		assertThat(extension.getLeaseExtension()).isNull();
+		assertThat(extension.getUnit()).isEqualTo(TimeUnit.DAYS);
 	}
 
 	@Test
